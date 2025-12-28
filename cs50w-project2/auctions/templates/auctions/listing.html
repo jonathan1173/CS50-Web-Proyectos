@@ -1,0 +1,111 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+<div class="container-fluid px-3 px-md-4 py-4">
+    <!-- Alerts Section -->
+    {% if message %}
+        <div class="alert alert-{% if update %}success{% else %}danger{% endif %} mb-4" role="alert">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    {% if not dataList.activate and user == dataList.price.user %}
+        <div class="alert alert-success mb-4" role="alert">
+            Congratulations! You won the auction!
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Product Image Column -->
+        <div class="col-md-6">
+            <div class="bg-dark text-white p-3 rounded d-flex justify-content-center align-items-center" style="height: 350px;">
+                <img src="{{ dataList.url }}" 
+                     alt="{{ dataList.title }}" 
+                     class="img-fluid" 
+                     style="max-height: 400px; max-width: 100%; object-fit: cover;">
+            </div>
+        </div>
+
+        <!-- Product Details Column -->
+        <div class="col-md-6">
+            <!-- Basic Information -->
+            <h2 class="mb-3">{{ dataList.title }}</h2>
+            <h4 class="mb-3">${{ dataList.bid.bid_amount }}</h4>
+            <p class="mb-3">{{ dataList.description }}</p>
+            <h5 class="mb-4">Owner: {{ dataList.user.username }}</h5>
+            <h5 class="mb-4">Category: {{ dataList.category }}</h5>     
+
+            <!-- Action Buttons for Authenticated Users -->
+            {% if user.is_authenticated and dataList.activate %}
+                <div class="mb-4">
+                    {% if esDueno %}
+                        <form action="{% url 'close' id=dataList.id %}" method="POST" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Close</button>
+                        </form>
+                    {% endif %}
+
+                    {% if isListWatch %}
+                        <form action="{% url 'removeList' id=dataList.id %}" method="POST" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Remove</button>
+                        </form>
+                    {% else %}
+                        <form action="{% url 'addList' id=dataList.id %}" method="POST" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success">Add</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Bidding Form -->
+            {% if user.is_authenticated %}
+                <form action="{% url 'addBid' id=dataList.id %}" method="POST" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="newBid" class="form-label"><strong>Add Bid</strong></label>
+                        <div class="input-group">
+                            <input type="number" 
+                                   min="0" 
+                                   name="newBid" 
+                                   id="newBid" 
+                                   class="form-control" 
+                                   placeholder="Add New Bid">
+                            <button type="submit" class="btn btn-primary">Bid</button>
+                        </div>
+                    </div>
+                </form>
+            {% endif %}
+
+            <!-- Messages -->
+            {% if mensaje %}
+                <p>{{ mensaje }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <h2 class="mb-3">Comments</h2>
+    {% if user.is_authenticated %}
+        <form action="{% url 'addComment' id=dataList.id %}" method="POST" class="mb-4">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="newComment" class="form-label"><strong>Add Comment</strong></label>
+                <div class="input-group">
+                    <input type="text" name="newComment" id="newComment" class="form-control" placeholder="Add New Comment">
+                    <button type="submit" class="btn btn-success">Add</button>
+                </div>
+            </div>
+        </form>
+    {% endif %}
+
+    <ul class="list-unstyled">
+        {% for comment in allComments %}
+            <li class="mb-3">
+                <p class="mb-1">{{comment.comment}}</p>
+                <p class="text-muted small">Posted by <strong>{{comment.user }}</strong></p>
+                <hr>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

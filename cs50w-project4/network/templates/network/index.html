@@ -1,0 +1,37 @@
+{% extends "network/layout.html" %}
+{% load static %}
+
+{% block scripts %}
+<script src="{% static 'network/js/edit.js' %}"></script>
+<script src="{% static 'network/js/utils.js' %}"></script>
+<script src="{% static 'network/js/like.js' %}"></script>
+
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+{% endblock %}
+
+{% block body %}
+    <!-- para publicar  -->
+    {% if user.is_authenticated %}
+    <div class="card-body ">
+        
+        {% include 'componets/message.html' %}
+        
+        <form action="{% url 'post' %}" method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="post" class="form-label">Your Post</label>
+                <textarea class="form-control" name="post" id="post" rows="3" placeholder="What's on your mind?"></textarea>
+            </div>
+            <div class="d-grid gap-2 d-md-flex justify-content-md ">
+                <button type="submit" class="btn btn-primary">Post</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    {% include 'componets/post.html' %}
+
+{% endblock %}

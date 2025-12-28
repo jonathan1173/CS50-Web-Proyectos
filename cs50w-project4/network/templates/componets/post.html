@@ -1,0 +1,60 @@
+
+
+{% for post in page_obj %}
+    <div class="card m-3 shadow-sm">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <a href="{% url 'profile' username=post.user.username %}" class="card-title h5 text-decoration-none text-primary mb-0">
+                    User: {{ post.user }}
+                </a>
+                {% if request.user.username == post.user.username %}
+                    <button class="btn btn-outline-secondary btn-sm edit-button" onclick="editPost('{{ post.id }}')">Edit</button>
+                {% endif %}
+            </div>
+            <h6 class="card-subtitle mb-3 text-muted small">{{ post.timestamp }}</h6>
+            <p class="card-text mb-3" id="content-{{ post.id }}">
+                {{ post.content }}
+            </p>
+            <!-- like seccion -->
+
+            <div class="d-flex gap-3">
+                <a href="#" class="card-link text-decoration-none" onclick="sendLike('{{ post.id }}'); return false;">
+                    <i id="heart-icon-{{ post.id }}" 
+                       class="bi {% if request.user in post.likes.all %}bi-heart-fill text-danger{% else %}bi-heart text-secondary{% endif %}"></i>
+                    <span id="likes-count-{{ post.id }}" class="text-dark ms-1">{{ post.likes.count }}</span>
+                </a>
+            </div>
+
+        </div>
+    </div>  
+{% endfor %}
+
+{% if page_obj.paginator.num_pages > 1 %}
+    <nav aria-label="Page navigation example">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1" tabindex="-1" aria-disabled="true">First</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

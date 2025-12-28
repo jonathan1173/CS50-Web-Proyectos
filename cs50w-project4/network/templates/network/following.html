@@ -1,0 +1,24 @@
+{% extends 'network/layout.html' %}
+{% load static %}
+
+{% block scripts %}
+<script src="{% static 'network/js/edit.js' %}"></script>
+<script src="{% static 'network/js/utils.js' %}"></script>
+<script src="{% static 'network/js/like.js' %}"></script>
+
+{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+{% endblock %}
+
+
+{% block body %}
+<h2 class="d-flex justify-content-center align-items-center my-5">following</h2>
+
+{% include 'componets/message.html' %}
+
+{% include 'componets/post.html' %}
+
+
+{% endblock %}

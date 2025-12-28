@@ -1,0 +1,39 @@
+{% extends "auctions/layout.html" %} {% block body %}
+<h2>Active Listings</h2>
+<form action="{% url 'filter' %}" method="POST">
+    {% csrf_token %}
+    <select name="category" id="category">
+        {% for category in categorys %}
+            <option value="{{ category.id }}">{{ category.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <button name="reset" value="none" type="submit" class="btn btn-secondary">Reset</button>
+</form>
+
+
+<div class="container py-4">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for list in activateList %}
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ list.url }}" class="card-img-top" alt="{{ list.title }}"
+                    style="height: 200px; object-fit: cover" />
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title fw-bold mb-3">{{ list.title }} | Category:{{list.category.name}}</h5>
+                    <p class="card-text flex-grow-1">{{ list.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="h5 text-primary mb-0">${{ list.bid.bid_amount }}</span>
+                        <form action="{% url 'listing' id=list.id %}">
+                            <button class="btn btn-outline-primary">View Details</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+
+{% endblock %}
